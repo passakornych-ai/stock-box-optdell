@@ -1,0 +1,9 @@
+{
+  "name": "STOCK BOX OS - FIFO",
+  "short_name": "STOCK BOX",
+  "description": "ระบบจัดการสต๊อกกล่องเปล่า FIFO",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0284c7"
+}
