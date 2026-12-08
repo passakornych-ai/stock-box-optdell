@@ -2,9 +2,17 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  Package, Moon, Sun, RefreshCw, ArrowDownToLine,
-  ArrowUpFromLine, ArrowLeftRight, MapPin, ClipboardCheck,
-  LogOut, ShieldCheck, User
+  Sun,
+  Moon,
+  Package,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  ArrowLeftRight,
+  FileSpreadsheet,
+  MapPin,
+  ShieldCheck,
+  RefreshCw,
+  LogOut,
 } from 'lucide-react'
 import { SessionUser } from '@/lib/types'
 
@@ -28,119 +36,128 @@ export default function Navbar({
   const pathname = usePathname()
   const router = useRouter()
 
-  const isAdmin = user?.role === 'admin'
-
   const handleLogout = () => {
     localStorage.removeItem('fifo_session_user')
     router.push('/login')
   }
 
-  const navItemClass = (href: string, activeBg = 'bg-sky-600 text-white') => {
-    const active = pathname === href
-    if (active) return `px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shrink-0 shadow-xs ${activeBg}`
-    return `px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 shrink-0 border transition ${
-      darkMode
-        ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
-        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-    }`
+  const navItems = [
+    { href: '/dashboard', label: 'สต๊อกคงเหลือ', icon: Package },
+    { href: '/receive', label: 'รับกล่องเข้าคลัง', icon: ArrowDownToLine },
+    { href: '/issue', label: 'เบิกใช้กล่อง', icon: ArrowUpFromLine },
+    { href: '/move', label: 'ย้ายตำแหน่ง', icon: ArrowLeftRight },
+    { href: '/reports', label: 'รายการ เบิก,ใช้,ย้าย', icon: FileSpreadsheet },
+    { href: '/locations', label: 'ผัง Location', icon: MapPin },
+  ]
+
+  if (user?.role === 'admin') {
+    navItems.push({
+      href: '/approvals',
+      label: pendingCount > 0 ? `รออนุมัติ (${pendingCount})` : 'ตรวจสอบ/อนุมัติ',
+      icon: ShieldCheck,
+    })
   }
 
   return (
-    <header className="mb-6">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow">
-            <Package size={24} />
+    <header
+      className={`rounded-2xl border p-4 sm:p-5 mb-6 transition ${
+        darkMode
+          ? 'bg-slate-800/95 border-slate-700/80 text-slate-100'
+          : 'bg-white border-slate-200/80 text-slate-800 shadow-2xs'
+      }`}
+    >
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3.5 border-b border-slate-200/70 dark:border-slate-700/70">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0 shadow-xs">
+            SB
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-extrabold tracking-tight">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-extrabold text-base sm:text-lg tracking-tight">
                 STOCK BOX <span className="text-sky-500">OS</span>
               </span>
-              <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                LIVE FIFO
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                • LIVE FIFO
               </span>
             </div>
-            <p className="text-xs text-slate-500">ระบบจัดการคลังสินค้า & สต๊อกกล่องเปล่าแบบเรียลไทม์</p>
+            <p className={`text-xs truncate ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+              ระบบจัดการคลังสินค้า & สต๊อกกล่องเปล่าแบบเรียลไทม์
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2">
           {user && (
             <span
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
-                isAdmin ? 'bg-purple-100 text-purple-700' : 'bg-sky-100 text-sky-700'
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                darkMode
+                  ? 'bg-slate-900/70 border-slate-700 text-slate-200'
+                  : 'bg-slate-50 border-slate-200 text-slate-700'
               }`}
             >
-              {isAdmin ? <ShieldCheck size={15} /> : <User size={15} />}
-              {user.display_name} ({user.username}) • {user.role.toUpperCase()}
+              {user.role === 'admin' ? 'Admin' : 'Staff'} ({user.username}) •{' '}
+              {user.role.toUpperCase()}
             </span>
           )}
           <button
+            type="button"
             onClick={handleLogout}
-            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center gap-1.5 transition cursor-pointer"
           >
-            <LogOut size={15} /> ออกจากระบบ
+            <LogOut size={14} /> ออกจากระบบ
           </button>
         </div>
       </div>
 
-      {/* Tab Bar (ไม่มีแท็บจัดการสต๊อก + รองรับ Horizontal Scroll บนมือถือ Web App) */}
-      <nav className="flex items-center gap-2 overflow-x-auto pb-2">
-        <button
-          onClick={onToggleDark}
-          className={`px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 shrink-0 border ${
-            darkMode
-              ? 'bg-slate-800 border-slate-700 text-amber-300'
-              : 'bg-white border-slate-200 text-slate-700'
-          }`}
-        >
-          {darkMode ? <Sun size={16} /> : <Moon size={16} className="text-amber-500" />}
-          {darkMode ? 'โหมดสว่าง' : 'โหมดมืด'}
-        </button>
+      <div className="pt-3 flex items-center justify-between gap-2">
+        <nav className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar flex-1">
+          <button
+            type="button"
+            onClick={onToggleDark}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold border shrink-0 inline-flex items-center gap-1.5 transition cursor-pointer ${
+              darkMode
+                ? 'bg-slate-700 border-slate-600 text-amber-300 hover:bg-slate-600'
+                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            {darkMode ? <Sun size={14} /> : <Moon size={14} />}
+            {darkMode ? 'โหมดสว่าง' : 'โหมดมืด'}
+          </button>
 
-        <Link href="/dashboard" className={navItemClass('/dashboard', 'bg-emerald-100 text-emerald-800 border-emerald-300')}>
-          สต๊อกคงเหลือ
-        </Link>
-
-        <Link href="/receive" className={navItemClass('/receive', 'bg-sky-600 text-white')}>
-          <ArrowDownToLine size={16} /> รับกล่องเข้าคลัง
-        </Link>
-
-        <Link href="/issue" className={navItemClass('/issue', 'bg-amber-600 text-white')}>
-          <ArrowUpFromLine size={16} /> เบิกใช้กล่อง
-        </Link>
-
-        <Link href="/move" className={navItemClass('/move', 'bg-indigo-600 text-white')}>
-          <ArrowLeftRight size={16} /> ย้ายตำแหน่ง
-        </Link>
-
-        <Link href="/locations" className={navItemClass('/locations', 'bg-purple-600 text-white')}>
-          <MapPin size={16} /> ผัง Location
-        </Link>
-
-        {isAdmin && (
-          <Link href="/approvals" className={navItemClass('/approvals', 'bg-rose-600 text-white')}>
-            <ClipboardCheck size={16} /> ตรวจสอบ & บันทึก
-            {pendingCount > 0 && (
-              <span className="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-extrabold">
-                {pendingCount}
-              </span>
-            )}
-          </Link>
-        )}
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const active = pathname === item.href
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 inline-flex items-center gap-1.5 border transition ${
+                  active
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                    : darkMode
+                    ? 'bg-slate-900/50 border-slate-700 text-slate-300 hover:bg-slate-700'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Icon size={14} />
+                {item.label}
+              </Link>
+            )
+          })}
+        </nav>
 
         {onRefresh && (
           <button
+            type="button"
             onClick={onRefresh}
-            className="px-3.5 py-2 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white flex items-center gap-1.5 shrink-0 ml-auto"
+            disabled={refreshing}
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shrink-0 inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} /> รีเฟรช
+            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+            รีเฟรช
           </button>
         )}
-      </nav>
+      </div>
     </header>
   )
 }
